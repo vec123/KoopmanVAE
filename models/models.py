@@ -119,7 +119,7 @@ class LinearMatrix(nn.Module):
         orig_shape = x.shape
         if x.dim() == 3:
             B, T, D = x.shape
-            x_flat = x.view(B*T, D)
+            x_flat = x.reshape(B*T, D)
             out = self.linear(x_flat)
             return out.view(B, T, -1)
         else:
