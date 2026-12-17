@@ -48,7 +48,11 @@ class KoopmanMonitor:
         Copies weights instantly, saves to disk in background.
         """
         # 1. Capture state_dicts IMMEDIATELY to avoid saving 'future' weights
-        state_dicts = {k: v.state_dict() for k, v in models.items() if v is not None}
+        # (state_dict() only returns references, so the tensors must be copied)
+        state_dicts = {
+            k: {n: t.detach().cpu().clone() for n, t in v.state_dict().items()}
+            for k, v in models.items() if v is not None
+        }
         
         checkpoint = {
             'epoch': epoch,
@@ -65,7 +69,7 @@ class KoopmanMonitor:
                 print(f"\n[CRITICAL] Checkpoint Save Failed: {e}")
 
         # Use a Thread for disk I/O so the trainer can keep moving
-        threading.Thread(target=_do_save, args=(checkpoint, save_path), daemon=True).start()
+        threading.Thread(target=_do_save, args=(checkpoint, save_path)).start()
 
     def plot_loss_curves(self):
         """Isolated Process for Loss Plotting to bypass GIL."""

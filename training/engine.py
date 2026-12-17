@@ -381,7 +381,7 @@ class KoopmanTrainer:
                 self.monitor.plot_loss_curves()
                 
                 # Checkpointing logic
-                current_mse = v_metrics.get('val_rec', v_metrics.get('val_mse', float('inf')))
+                current_mse = v_metrics.get('val_loss_rec_rollout', float('inf'))
                 is_best = current_mse < self.best_val_loss
                 if is_best: self.best_val_loss = current_mse
                 

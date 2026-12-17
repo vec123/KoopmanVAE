@@ -1,4 +1,5 @@
 import os
+import joblib
 import torch
 import torch.nn as nn
 import hydra
@@ -125,6 +126,9 @@ def main(cfg: DictConfig):
             dataloaders=(train_loader, val_loader),
             device=koopman_cfg.train.device
         )
+
+    # Checkpoints work on scaled data, so they are only usable together with the scaler
+    joblib.dump(scaler, os.path.join(trainer.monitor.run_dir, "scaler.pkl"))
 
     # Training Loop
     num_epochs = koopman_cfg.train.epochs
