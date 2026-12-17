@@ -24,6 +24,12 @@ class TrajectoryLoader:
                 all_dfs.append(pd.read_csv(f))
         return all_dfs
 
+    @staticmethod
+    def static_split(trajectories, val_ratio=0.2):
+        """Deterministic split by whole trajectory: the last val_ratio share is held out."""
+        n_val = min(max(1, int(len(trajectories) * val_ratio)), len(trajectories) - 1)
+        return trajectories[:-n_val], trajectories[-n_val:]
+
     def split_trajectories(self, trajectories, val_ratio=0.2, split_mode='random'):
         if split_mode == 'random':
             import random
