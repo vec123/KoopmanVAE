@@ -28,6 +28,7 @@ data:
 
 # --- Training & Optimization ---
 train:
+  epochs: 10000
   encoder_type: transformer
   lr: 1e-3
   batch_size: 128

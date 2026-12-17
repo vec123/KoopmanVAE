@@ -28,6 +28,7 @@ data:
 
 # --- Training & Optimization ---
 train:
+  epochs: 10000
   encoder_type: resmlp
   decoder_type: resmlp     # or "linear"
   operator_type: learnable_complex_diag

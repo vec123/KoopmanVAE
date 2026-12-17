@@ -60,6 +60,8 @@ class TrainConfig:
     stochastic: bool = True
     encode_control: bool = False
     concat_true: bool = True
+    epochs: int = 10000
+    num_workers: int = 0        # data is already in RAM; workers are re-spawned every epoch on Windows
 
 @dataclass(frozen=True)
 class KoopmanConfig:

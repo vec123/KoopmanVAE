@@ -45,7 +45,7 @@ def main(cfg: DictConfig):
             config=koopman_cfg.data,             
             batch_size=koopman_cfg.train.batch_size, 
             backend=koopman_cfg.train.backend ,
-            num_workers= 5,
+            num_workers= koopman_cfg.train.num_workers,
             pin_memory = True,
             verbose = True      
         )
@@ -115,12 +115,13 @@ def main(cfg: DictConfig):
     trainer = KoopmanTrainer(
             system_bundle=system_bundle,
             config=koopman_cfg, 
-            dataloaders=(train_loader, val_loader)
+            dataloaders=(train_loader, val_loader),
+            device=koopman_cfg.train.device
         )
 
     # Training Loop
-    num_epochs = 10000
-    print(f"Starting training on {cfg.device}...")
+    num_epochs = koopman_cfg.train.epochs
+    print(f"Starting training on {koopman_cfg.train.device}...")
     print(f"Dataset: {dataset_path}")
 
     trainer.fit(num_epochs)
