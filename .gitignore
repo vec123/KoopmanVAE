@@ -4,3 +4,4 @@
 *cache*
 *experiments*
 !data/datasets.py
+.venv/

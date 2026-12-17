@@ -1,0 +1,15 @@
+# Install torch first, from the index that matches your CUDA version, e.g.
+#   pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
+torch>=2.5
+torch-ema
+hydra-core
+omegaconf
+python-dotenv
+numpy
+scipy
+pandas
+scikit-learn
+joblib
+matplotlib
+psutil
+pyyaml
