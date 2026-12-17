@@ -12,8 +12,11 @@ from models.model_inits import apply_system_init
 from training.engine import KoopmanTrainer
 from data.loader_factory import DataPipelineFactory
 
-# Load local environment variables (e.g., DATASET_PATH)
+# Load local environment variables (e.g., DATASET_W_METEO_PATH)
 load_dotenv()
+
+# Used when DATASET_W_METEO_PATH is not set: where systems/generate_data.py writes by default
+DEFAULT_DATASET_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "systems", "None")
 
 @hydra.main(version_base=None, config_path="conf", config_name="config")
 def main(cfg: DictConfig):
@@ -33,12 +36,16 @@ def main(cfg: DictConfig):
     # Data Pipeline
     # Hydra provides dot-notation (cfg.model.lr)
     # os.getenv handles the local machine infrastructure
-    dataset_folder = os.getenv("DATASET_W_METEO_PATH")
+    dataset_folder = os.getenv("DATASET_W_METEO_PATH") or DEFAULT_DATASET_FOLDER
     dataset = koopman_cfg.data.dataset
     print("dataset: ", dataset)
     dataset_path = os.path.join(dataset_folder, dataset)
-    if not dataset_path:
-        raise ValueError("DATASET_PATH not found. Ensure your .env file is set up.")
+    if not os.path.isdir(dataset_path):
+        raise FileNotFoundError(
+            f"Dataset folder not found: {dataset_path}\n"
+            f"Generate it with: python systems/generate_data.py {os.path.basename(dataset)}\n"
+            "or point DATASET_W_METEO_PATH (.env) at the folder that contains it."
+        )
     
     train_loader, val_loader, scaler = DataPipelineFactory.create_pipeline(
             directories=[dataset_path],         
