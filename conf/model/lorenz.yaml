@@ -1,5 +1,5 @@
 # --- Experiment Metadata ---
-exp_name: "koopman_exp"
+exp_name: "lorenz"
 checkpoint_dir: "./checkpoints"
 
 # --- Model Architecture ---

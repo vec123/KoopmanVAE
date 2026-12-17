@@ -1,5 +1,5 @@
 # --- Experiment Metadata ---
-exp_name: "koopman_exp"
+exp_name: "vanderpol_controlled"
 checkpoint_dir: "./checkpoints"
 
 # --- Model Architecture ---
@@ -30,6 +30,10 @@ data:
 train:
   epochs: 10000
   encoder_type: transformer
+  decoder_type: linear     # or "resmlp"
+  operator_type: linear
+  use_forcing: false
+  forcing_net: linear
   lr: 1e-3
   batch_size: 128
   backend: 'torch'

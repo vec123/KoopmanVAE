@@ -1,6 +1,6 @@
 # --- Experiment Metadata ---
-exp_name: "koopman_exp"
-checkpoint_dir: "./checkpoints/vanderpol_single"
+exp_name: "vanderpol"
+checkpoint_dir: "./checkpoints"
 
 # --- Model Architecture ---
 dims:
@@ -13,7 +13,7 @@ dims:
 
 # --- Data Pipeline ---
 data:
-  dataset: "csv/vanderpol_dt_0.1_single"
+  dataset: "csv/vanderpol"
   subseq_len: 300
   stride: 10
   cyclic_features: [] #
