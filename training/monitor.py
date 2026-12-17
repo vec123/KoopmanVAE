@@ -15,7 +15,9 @@ import matplotlib.pyplot as plt
 class KoopmanMonitor:
     def __init__(self, cfg):
         self.cfg = cfg
-        self.run_dir = os.path.join(cfg.checkpoint_dir, cfg.exp_name)
+        # Absolute: plots run in spawned processes, which on Windows start in the
+        # original working directory instead of Hydra's run directory
+        self.run_dir = os.path.abspath(os.path.join(cfg.checkpoint_dir, cfg.exp_name))
         self.plot_dir = os.path.join(self.run_dir, "plots")
         os.makedirs(self.plot_dir, exist_ok=True)
         
