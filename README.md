@@ -82,14 +82,17 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 
 3. **Install dependencies**
 ```bash
-pip install torch torchvision pytorch-cuda=11.8 -c pytorch -c nvidia
-pip install hydra-core omegaconf pytorch-ema python-dotenv numpy scipy matplotlib
+pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu121
+pip install -r requirements.txt
 ```
 
-4. **Configure environment variables**
-Create a `.env` file in the project root:
+4. **Configure environment variables** (optional)
+
+By default, data is written to and read from `systems/None/`. To keep it elsewhere,
+create a `.env` file in the project root:
 ```bash
-DATASET_W_METEO_PATH=/path/to/your/datasets
+DATASET_FOLDER=/path/to/your/datasets         # where generate_data.py writes
+DATASET_W_METEO_PATH=/path/to/your/datasets   # where main.py reads
 ```
 
 ## Quick Start
@@ -104,11 +107,15 @@ This runs with the default Lorenz system configuration from `conf/model/lorenz.y
 
 ### Training with Custom System
 
-```bash
-python main.py --config-name=config model=duffing
-python main.py --config-name=config model=cartpole
-python main.py --config-name=config model=hvac_linear
-```
+| Command | Dataset (`systems/None/csv/`) |
+|---------|---------|
+| `python main.py model=vanderpol` | `vanderpol` |
+| `python main.py model=vanderpol_controlled` | `vanderpol_controlled` |
+| `python main.py model=lorenz` | `lorenz_dt_0.1_few` |
+| `python main.py model=coupled_oscillators` | `coupled_oscillators` |
+| `python main.py model=coupled_oscillators_controlled` | `coupled_oscillators_controlled` |
+
+Set the training length with `model.train.epochs=2000` (default 10000).
 
 ### Hyperparameter Tuning
 
@@ -127,9 +134,12 @@ python main.py \
 ### Generate Synthetic Data
 
 ```bash
-cd systems
-python generate_data.py --system lorenz --duration 1000 --dt 0.01
+python systems/generate_data.py lorenz_dt_0.1_few coupled_oscillators coupled_oscillators_controlled
 ```
+
+Time step, length, control scale and number of trajectories are set per system in
+`systems/registry.py`. Existing data is kept unless you pass `--overwrite`; see `--help`
+for the list of systems and options.
 
 ## Configuration
 
@@ -275,8 +285,10 @@ The trainer logs metrics to:
 
 After training completes:
 
-1. **Checkpoints**: Saved at intervals under `checkpoint_dir`
-2. **Generated Samples**: Predictions and reconstructions in `generated_samples/`
+1. **Checkpoints**: `experiments/<date>/<time>/checkpoints/<exp_name>/` holds `best_model.pt`,
+   `checkpoint_ep*.pt`, `scaler.pkl` (needed to map inputs and outputs to physical units) and
+   `config_manifest.json`
+2. **Plots**: Rollouts in `plots/` and `loss_curves.png` in the same folder
 3. **Force Decomposition**: HAVOK force analysis plots
 4. **Experiment Logs**: Full run configuration and metrics
 
