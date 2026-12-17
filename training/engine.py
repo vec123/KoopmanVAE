@@ -132,7 +132,7 @@ class KoopmanTrainer:
         return z_preds, v_r_list
 
 
-    def forward_logic(self, X, U, E, is_train=True, monitor_time = True):
+    def forward_logic(self, X, U, E, is_train=True, monitor_time = False):
         B, T, Dx = X.shape
         h = self.horizon if is_train else T - 1
         
@@ -276,13 +276,13 @@ class KoopmanTrainer:
             'loss_control': loss_ctrl
         }
 
-    def train_step(self, X, U, E, monitor_time = True):
+    def train_step(self, X, U, E, monitor_time = False):
         if monitor_time:
             t0 = time.time()
 
         self.models.train()
         with torch.amp.autocast('cuda', dtype=torch.float32):
-            res = self.forward_logic(X, U, E, is_train=True)
+            res = self.forward_logic(X, U, E, is_train=True, monitor_time=monitor_time)
             if monitor_time:
                 t1 = time.time()
             loss, logs = self.loss_manager(res, res['v_r'], res['mu'], res['logstd'])
