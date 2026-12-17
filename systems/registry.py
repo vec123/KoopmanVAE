@@ -113,5 +113,46 @@ SYSTEM_REGISTRY = {
             init_range=[5.0, 5.0, 5.0]
         ),
         "config": {"dt": 0.001, "seq_len": 50000, "substeps": 1, "u_scale": 0.0,  "u_time_scale": (0.1, 3.0)}
+    },
+
+    # Same system as "lorenz" (same 0.001 integration step, 50 s), sampled every 0.1 s
+    "lorenz_dt_0.1_few": {
+        "instance": LorenzSystem(
+            params=(10.0, 28.0, 2.667),
+            init_mean=[1.0, 1.0, 20.0],
+            init_range=[5.0, 5.0, 5.0]
+        ),
+        "config": {"dt": 0.1, "seq_len": 500, "substeps": 100, "u_scale": 0.0, "n_traj": 10}
+    },
+
+    "vanderpol_controlled": {
+        "instance": VanDerPolSystem(
+            params=(1.5,),
+            init_mean=[1.0, 0.0],
+            init_range=[2.0, 1.0]
+        ),
+        "config": {"dt": 0.05, "seq_len": 500, "substeps": 5, "u_scale": 3.0, "u_time_scale": (1.0, 5.0), "n_traj": 100}
+    },
+
+    # Two masses with a cubic coupling spring. Lightly damped, so the free system keeps
+    # oscillating over the 50 s window ("complex_mass" is damped 10x more and dies out).
+    # Both entries share the same physics; only the force on mass 1 differs.
+    # The 0.001 integration step matters: explicit Euler adds energy to oscillators.
+    "coupled_oscillators": {
+        "instance": CoupledMassSystem(
+            params=(1.0, 1.0, 0.05, 0.05, 1.0, 0.5),
+            init_mean=[0.0, 0.0, 0.0, 0.0],
+            init_range=[1.0, 0.5, 1.0, 0.5]
+        ),
+        "config": {"dt": 0.1, "seq_len": 500, "substeps": 100, "u_scale": 0.0, "n_traj": 100}
+    },
+
+    "coupled_oscillators_controlled": {
+        "instance": CoupledMassSystem(
+            params=(1.0, 1.0, 0.05, 0.05, 1.0, 0.5),
+            init_mean=[0.0, 0.0, 0.0, 0.0],
+            init_range=[1.0, 0.5, 1.0, 0.5]
+        ),
+        "config": {"dt": 0.1, "seq_len": 500, "substeps": 100, "u_scale": 1.0, "u_time_scale": (1.0, 5.0), "n_traj": 100}
     }
 }
